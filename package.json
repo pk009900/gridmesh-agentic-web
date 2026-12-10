@@ -1,0 +1,9 @@
+{
+  "name": "gridmesh-agentic-web",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/spec.test.js"
+  }
+}

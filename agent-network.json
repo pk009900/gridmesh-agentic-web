@@ -1,0 +1,44 @@
+{
+  "specVersion": "0.1.0",
+  "protocol": "worldwide-agentic-web-mvp",
+  "networkId": "gridmesh-microgrid-exchange",
+  "name": "GridMesh Open Agentic Energy Web",
+  "description": "Browser-native multi-agent microgrid & EV charging exchange enabling personal AI agents and partner websites to discover live tariffs, negotiate V2G battery dispatch, and book clean charging slots.",
+  "homepage": "./index.html",
+  "runtime": "./runtime.js",
+  "bridge": "./bridge/index.html",
+  "llmConfig": {
+    "optional": true,
+    "defaultMode": "deterministic-local",
+    "supportedProviders": ["mozilla-otari", "openai-compatible", "openrouter"]
+  },
+  "entryAgent": "coordinator",
+  "agents": [
+    {
+      "id": "coordinator",
+      "name": "GridMesh Coordinator",
+      "role": "Routes user and external-agent requests across Tariff Negotiator, Battery Dispatch, and Partner Weather/Utility agentic sites.",
+      "downChains": ["tariff_negotiator", "battery_dispatch"],
+      "tools": ["get_grid_state", "call_partner_agent"]
+    },
+    {
+      "id": "tariff_negotiator",
+      "name": "Tariff & Carbon Negotiator",
+      "role": "Evaluates real-time Time-of-Use (ToU) prices, solar surplus windows, and carbon intensity to quote optimal EV charging windows.",
+      "tools": ["quote_charging_window"]
+    },
+    {
+      "id": "battery_dispatch",
+      "name": "V2G & Slot Dispatch Agent",
+      "role": "Commits EV charger reservations and Vehicle-to-Grid (V2G) discharge schedules directly into the live GridMesh website state.",
+      "tools": ["book_ev_slot", "schedule_v2g_export"]
+    }
+  ],
+  "capabilities": [
+    "discover-live-tariffs",
+    "book-ev-charging-slot",
+    "schedule-v2g-dispatch",
+    "cross-site-postmessage-bridge"
+  ],
+  "license": "MIT"
+}

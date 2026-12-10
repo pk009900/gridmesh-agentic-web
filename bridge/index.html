@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>GridMesh Agentic Bridge</title>
+</head>
+<body>
+<script type="module">
+  import { GridMeshRuntime } from '../runtime.js';
+
+  let runtimePromise = null;
+  async function getRuntime() {
+    if (!runtimePromise) {
+      runtimePromise = fetch('../agent-network.json')
+        .then((r) => r.json())
+        .then((manifest) => new GridMeshRuntime({ manifest }));
+    }
+    return runtimePromise;
+  }
+
+  window.addEventListener('message', async (event) => {
+    const msg = event.data;
+    if (!msg || msg.protocol !== 'worldwide-agentic-web-mvp') return;
+    const rt = await getRuntime();
+    if (msg.type === 'DISCOVER') {
+      event.source?.postMessage(
+        { protocol: 'worldwide-agentic-web-mvp', id: msg.id, type: 'DISCOVER_RESULT', manifest: rt.manifest },
+        '*'
+      );
+      return;
+    }
+    if (msg.type === 'INVOKE') {
+      const response = await rt.run(msg.prompt, msg.caller || 'partner-agentic-site');
+      event.source?.postMessage(
+        { protocol: 'worldwide-agentic-web-mvp', id: msg.id, type: 'INVOKE_RESULT', payload: response },
+        '*'
+      );
+    }
+  });
+</script>
+</body>
+</html>

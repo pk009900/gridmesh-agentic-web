@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GridMesh — Open Agentic Energy Web</title>
+<link rel="agent-network" type="application/json" href="./agent-network.json" />
+<style>
+  :root {
+    --bg: #08111c;
+    --card: #101d2e;
+    --border: #20344d;
+    --text: #eef6ff;
+    --muted: #8ea6c2;
+    --cyan: #22d3ee;
+    --emerald: #10e898;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #11263f 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px;
+  }
+  .title h1 {
+    font-size: 22px; font-weight: 800;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .title p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: #142438; color: var(--cyan); text-decoration: none; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--emerald); color: var(--emerald); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--emerald); }
+
+  .main-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card h2 { font-size: 15px; font-weight: 800; color: var(--cyan); }
+  .slot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 11px; background: #0c1624; border: 1px solid #1d2f46; font-size: 13px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  }
+  .badge.OPEN { background: rgba(16, 232, 152, 0.16); color: var(--emerald); }
+  .badge.BOOKED { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+  .badge.PEAK_V2G { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+
+  .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qbtn {
+    background: #142438; border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 9px; font-size: 12px; cursor: pointer;
+  }
+  .qbtn:hover { border-color: var(--emerald); }
+
+  .input-row { display: flex; gap: 8px; }
+  input[type="text"], input[type="password"] {
+    flex: 1; background: #0a131f; border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px;
+  }
+  .send-btn {
+    background: linear-gradient(135deg, var(--cyan), var(--emerald)); color: #051318;
+    border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; cursor: pointer;
+  }
+  .log {
+    background: #0a131f; border: 1px solid #1c2e44; border-radius: 12px; padding: 12px;
+    min-height: 210px; max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px;
+  }
+  .trace-item {
+    border-left: 2px solid var(--cyan); padding-left: 8px; font-size: 12px; color: var(--muted);
+  }
+  .trace-item strong { color: var(--emerald); }
+  .reply-box {
+    background: #112236; border: 1px solid #24405f; border-radius: 10px; padding: 10px; color: var(--text);
+  }
+  details { background: #0c1624; border: 1px solid #1d2f46; border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--amber); }
+  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>⚡ GridMesh — Open Agentic Energy Web</h1>
+      <p>Browser-native 3-agent microgrid &amp; EV exchange conforming to the Worldwide Agentic Web MVP spec</p>
+    </div>
+    <div class="links">
+      <a class="chip" href="./agent-network.json" target="_blank">agent-network.json</a>
+      <a class="chip" href="./runtime.js" target="_blank">runtime.js</a>
+      <button class="chip" id="testBridgeBtn">🔗 Test Cross-Site Bridge</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lbl">Solar Surplus</div><div class="val" id="kSolar">48.5 kW</div></div>
+    <div class="kpi"><div class="lbl">Microgrid Load</div><div class="val" id="kLoad">62%</div></div>
+    <div class="kpi"><div class="lbl">Carbon Intensity</div><div class="val" id="kCarbon">142 g/kWh</div></div>
+    <div class="kpi"><div class="lbl">Community Savings</div><div class="val" id="kSave">$0.00</div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card">
+      <h2>Live Microgrid Tariff &amp; EV Charging Slots</h2>
+      <div id="slotsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <h2 style="margin-top:6px;">Scheduled V2G Peak Exports</h2>
+      <div id="v2gList" style="font-size:12px;color:var(--muted);">No V2G exports scheduled yet. Ask the agent to export 15 kWh V2G!</div>
+    </div>
+
+    <div class="card">
+      <h2>3-Agent Browser Runtime (Coordinator → Tariff → Dispatch)</h2>
+      <div class="quick-prompts">
+        <button class="qbtn" data-p="What is the cheapest clean charging window for 30 kWh?">Check cheapest tariff</button>
+        <button class="qbtn" data-p="Book 30 kWh EV charging in the cleanest slot">Book 30 kWh EV slot</button>
+        <button class="qbtn" data-p="Export 20 kWh V2G during peak tariff">Schedule 20 kWh V2G</button>
+      </div>
+      <div class="input-row">
+        <input id="promptInput" type="text" placeholder="Ask GridMesh agents (e.g., Book 25 kWh EV charging)..." />
+        <button class="send-btn" id="sendBtn">Run</button>
+      </div>
+      <div class="log" id="agentLog">
+        <div class="reply-box"><strong>Ready:</strong> Running in zero-key local deterministic mode (or configure Mozilla Otari / OpenAI-compatible LLM below).</div>
+      </div>
+
+      <details>
+        <summary>⚙️ Optional: Configure Mozilla Otari / BYO LLM Key (Stored in Browser Session Only)</summary>
+        <div class="cfg-grid">
+          <input id="llmEndpoint" type="text" placeholder="Endpoint (e.g. https://api.otari.ai/v1/chat/completions)" />
+          <input id="llmModel" type="text" placeholder="Model (e.g. gpt-4o-mini / qwen-2.5)" />
+          <input id="llmKey" type="password" placeholder="API Key (optional — stays in browser)" />
+          <button class="send-btn" id="saveLlmBtn">Apply LLM Config</button>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+<iframe id="bridgeFrame" src="./bridge/index.html" style="display:none;" title="GridMesh Cross-Site Agentic Bridge"></iframe>
+
+<script type="module">
+  import { GridMeshRuntime } from './runtime.js';
+
+  const manifest = await fetch('./agent-network.json').then((r) => r.json());
+  const rt = new GridMeshRuntime({ manifest });
+
+  function renderState() {
+    const s = rt.state;
+    document.getElementById('kSolar').textContent = `${s.solarSurplusKw} kW`;
+    document.getElementById('kLoad').textContent = `${s.gridLoadPct}%`;
+    document.getElementById('kCarbon').textContent = `${s.carbonIntensityGPerKwh} g/kWh`;
+    document.getElementById('kSave').textContent = `$${s.totalSavingsUsd.toFixed(2)}`;
+
+    document.getElementById('slotsList').innerHTML = s.slots
+      .map(
+        (sl) => `
+        <div class="slot">
+          <div><strong>${sl.id}</strong> · ${sl.window}<br/><span style="color:var(--muted);font-size:12px;">$${sl.rateUsd}/kWh · ${sl.solarPct}% solar${sl.bookedBy ? ' · Booked by ' + sl.bookedBy : ''}</span></div>
+          <span class="badge ${sl.status}">${sl.status}</span>
+        </div>`
+      )
+      .join('');
+
+    const v2gEl = document.getElementById('v2gList');
+    if (s.v2gExports.length) {
+      v2gEl.innerHTML = s.v2gExports
+        .map((e) => `<div class="slot"><span><strong>${e.id}</strong> · ${e.window} · ${e.kwh} kWh (${e.agentName})</span><span class="badge OPEN">+$${e.creditUsd}</span></div>`)
+        .join('');
+    }
+  }
+
+  async function executePrompt(prompt, caller = 'web-user') {
+    const log = document.getElementById('agentLog');
+    const out = await rt.run(prompt, caller);
+    const traceHtml = out.trace
+      .map((t) => `<div class="trace-item"><strong>[${t.agent} → ${t.action}]</strong> ${t.detail}</div>`)
+      .join('');
+    log.innerHTML =
+      `<div class="reply-box"><strong>${caller}:</strong> ${prompt}<div style="margin:8px 0;display:flex;flex-direction:column;gap:4px;">${traceHtml}</div><strong>GridMesh (${out.mode}):</strong> ${out.reply}</div>` +
+      log.innerHTML;
+    renderState();
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const inp = document.getElementById('promptInput');
+    if (inp.value.trim()) {
+      executePrompt(inp.value.trim());
+      inp.value = '';
+    }
+  });
+  document.getElementById('promptInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('sendBtn').click();
+  });
+  document.querySelectorAll('.qbtn').forEach((b) => b.addEventListener('click', () => executePrompt(b.dataset.p)));
+
+  document.getElementById('saveLlmBtn').addEventListener('click', () => {
+    rt.llmConfig = {
+      endpoint: document.getElementById('llmEndpoint').value.trim(),
+      model: document.getElementById('llmModel').value.trim(),
+      apiKey: document.getElementById('llmKey').value.trim(),
+    };
+    alert('LLM configuration applied in browser session memory.');
+  });
+
+  // Live demonstration of Cross-Site Agentic Bridge (postMessage)
+  window.addEventListener('message', (event) => {
+    if (event.data?.protocol !== 'worldwide-agentic-web-mvp') return;
+    if (event.data.type === 'INVOKE_RESULT') {
+      const log = document.getElementById('agentLog');
+      log.innerHTML =
+        `<div class="reply-box" style="border-color:var(--amber);"><strong>🔗 Cross-Site Bridge Response (${event.data.payload.networkId}):</strong><br/>${event.data.payload.reply}</div>` +
+        log.innerHTML;
+    }
+  });
+
+  document.getElementById('testBridgeBtn').addEventListener('click', () => {
+    const frame = document.getElementById('bridgeFrame');
+    frame.contentWindow?.postMessage(
+      {
+        protocol: 'worldwide-agentic-web-mvp',
+        id: 'bridge-demo-1',
+        type: 'INVOKE',
+        caller: 'partner-ev-fleet-agent',
+        prompt: 'What is the cheapest clean charging window for 40 kWh?',
+      },
+      '*'
+    );
+  });
+
+  renderState();
+</script>
+</body>
+</html>
